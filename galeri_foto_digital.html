@@ -1,0 +1,911 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Galeri Foto Kategori</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 min-h-screen flex flex-col transition-colors duration-300">
+
+    <!-- Navbar -->
+    <header class="sticky top-0 z-30 bg-white/85 dark:bg-slate-900/85 backdrop-blur-md border-b border-slate-200 dark:border-slate-800">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
+            <!-- Brand & OS Badge -->
+            <div class="flex items-center gap-3">
+                <div id="brandLogo" class="w-9 h-9 rounded-xl flex items-center justify-center text-white shadow-md transition-all">
+                    <i data-lucide="images" class="w-5 h-5"></i>
+                </div>
+                <div>
+                    <span class="font-bold text-base sm:text-lg tracking-tight block leading-none">GaleriFoto</span>
+                    <span id="osBadge" class="text-[11px] font-medium text-slate-500 dark:text-slate-400">Mendeteksi Perangkat...</span>
+                </div>
+            </div>
+
+            <!-- Right Actions -->
+            <div class="flex items-center gap-2">
+                <button 
+                    id="manageCatBtn" 
+                    class="flex items-center gap-1.5 px-3 py-2 rounded-xl text-sm font-medium bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition-colors"
+                >
+                    <i data-lucide="folder-cog" class="w-4 h-4"></i>
+                    <span class="hidden md:inline">Edit Kategori</span>
+                </button>
+
+                <button 
+                    id="themeToggle" 
+                    title="Mode Tampilan: Otomatis Sistem"
+                    aria-label="Mode Gelap/Terang/Sistem"
+                    class="flex items-center gap-1.5 px-2.5 py-2 rounded-xl text-xs font-medium text-slate-600 dark:text-slate-300 bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 transition-colors"
+                >
+                    <i id="themeIconSystem" data-lucide="monitor" class="w-4 h-4"></i>
+                    <i id="themeIconLight" data-lucide="sun" class="w-4 h-4 hidden"></i>
+                    <i id="themeIconDark" data-lucide="moon" class="w-4 h-4 hidden"></i>
+                    <span id="themeLabel" class="hidden lg:inline">Sistem</span>
+                </button>
+
+                <button 
+                    id="openUploadBtn" 
+                    class="flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-medium text-white shadow-sm active:scale-95 transition-all"
+                >
+                    <i data-lucide="plus" class="w-4 h-4"></i>
+                    <span>Tambah Foto</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
+        
+        <!-- Category Filter Bar -->
+        <div class="flex flex-col gap-3 mb-6">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div class="flex items-center gap-2 overflow-x-auto pb-2 sm:pb-0" id="categoryFilters">
+                    <!-- Category buttons generated dynamically -->
+                </div>
+
+                <div class="flex items-center justify-between sm:justify-end gap-3 shrink-0">
+                    <button id="mobileManageCatBtn" class="md:hidden text-xs font-medium underline text-slate-500">
+                        Kelola Kategori
+                    </button>
+                    <span class="text-sm text-slate-500 dark:text-slate-400">
+                        Total: <strong id="photoCount" class="text-slate-900 dark:text-white">0</strong> foto
+                    </span>
+                </div>
+            </div>
+
+            <!-- Filter Orientasi (Horizontal / Vertikal) -->
+            <div class="flex items-center gap-2 text-xs">
+                <span class="text-slate-500 dark:text-slate-400 font-medium">Orientasi:</span>
+                <div class="inline-flex rounded-xl bg-slate-200/70 dark:bg-slate-800/80 p-1" id="orientationFilters">
+                    <button data-orientation="all" class="orient-btn px-3 py-1 rounded-lg font-medium transition-all bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-sm">
+                        Semua
+                    </button>
+                    <button data-orientation="horizontal" class="orient-btn px-3 py-1 rounded-lg font-medium transition-all text-slate-600 dark:text-slate-300 hover:text-slate-900 flex items-center gap-1">
+                        <i data-lucide="rectangle-horizontal" class="w-3.5 h-3.5"></i> Horizontal
+                    </button>
+                    <button data-orientation="vertical" class="orient-btn px-3 py-1 rounded-lg font-medium transition-all text-slate-600 dark:text-slate-300 hover:text-slate-900 flex items-center gap-1">
+                        <i data-lucide="rectangle-vertical" class="w-3.5 h-3.5"></i> Vertikal
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Photo Grid (Masonry Layout: Mendukung rasio asli Horizontal & Vertikal tanpa terpotong) -->
+        <div id="photoGrid" class="columns-2 sm:columns-3 md:columns-4 lg:columns-5 gap-3 sm:gap-4 space-y-3 sm:space-y-4">
+            <!-- Photo cards injected via JS -->
+        </div>
+
+        <!-- Empty State -->
+        <div id="emptyState" class="hidden flex-col items-center justify-center py-20 text-center">
+            <div class="w-16 h-16 rounded-2xl bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-slate-400 mb-4">
+                <i data-lucide="image" class="w-8 h-8"></i>
+            </div>
+            <h3 class="text-base font-semibold mb-1">Belum ada foto di kategori ini</h3>
+            <p class="text-sm text-slate-500 dark:text-slate-400 max-w-xs mb-5">
+                Silakan unggah foto baru dan pilih kategori yang sesuai.
+            </p>
+            <button id="emptyUploadBtn" class="px-5 py-2.5 rounded-xl text-sm font-medium text-white transition-all">
+                Unggah Foto
+            </button>
+        </div>
+    </main>
+
+    <!-- Upload Modal (Tanpa Input Judul) -->
+    <div id="uploadModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/60 backdrop-blur-sm">
+        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl w-full max-w-md overflow-hidden shadow-2xl">
+            <div class="px-5 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+                <h2 class="font-semibold text-base">Tambah Foto ke Kategori</h2>
+                <button id="closeUploadBtn" class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <form id="uploadForm" class="p-5 space-y-4">
+                <!-- Dropzone -->
+                <div id="dropZone" class="border-2 border-dashed border-slate-300 dark:border-slate-700 rounded-2xl p-6 text-center cursor-pointer transition-colors bg-slate-50/50 dark:bg-slate-800/30">
+                    <input type="file" id="fileInput" accept="image/*" multiple class="hidden">
+                    <div id="dropZonePrompt" class="space-y-2">
+                        <div id="uploadIconWrapper" class="w-12 h-12 rounded-full mx-auto flex items-center justify-center">
+                            <i data-lucide="upload-cloud" class="w-6 h-6"></i>
+                        </div>
+                        <div class="text-sm font-medium">Pilih foto dari perangkat</div>
+                        <p class="text-xs text-slate-500">Bisa memilih banyak foto sekaligus</p>
+                    </div>
+                    <div id="previewContainer" class="hidden grid grid-cols-3 gap-2 max-h-44 overflow-y-auto p-1"></div>
+                </div>
+
+                <!-- Pilih Kategori Saja -->
+                <div>
+                    <label class="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1.5">Pilih Kategori</label>
+                    <select id="uploadCategorySelect" class="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-sm outline-none">
+                        <!-- Options injected via JS -->
+                    </select>
+                </div>
+
+                <div class="pt-2 flex items-center justify-end gap-2">
+                    <button type="button" id="cancelUploadBtn" class="px-4 py-2 rounded-xl text-sm font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800">Batal</button>
+                    <button type="submit" id="submitUploadBtn" disabled class="px-5 py-2 rounded-xl text-sm font-medium text-white disabled:opacity-40 disabled:cursor-not-allowed transition-all">
+                        Simpan Foto
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal Kelola & Edit Kategori -->
+    <div id="categoryModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/60 backdrop-blur-sm">
+        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl w-full max-w-md overflow-hidden shadow-2xl">
+            <div class="px-5 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+                <h2 class="font-semibold text-base">Kelola Kategori</h2>
+                <button id="closeCatModalBtn" class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <div class="p-5 space-y-4">
+                <!-- Tambah Kategori Baru -->
+                <form id="addCategoryForm" class="flex gap-2">
+                    <input 
+                        type="text" 
+                        id="newCategoryInput" 
+                        placeholder="Nama kategori baru..." 
+                        required
+                        class="flex-1 px-3.5 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-sm outline-none"
+                    >
+                    <button type="submit" id="addCatSubmitBtn" class="px-4 py-2 rounded-xl text-sm font-medium text-white shrink-0 transition-all">
+                        Tambah
+                    </button>
+                </form>
+
+                <!-- Daftar Kategori yang Bisa Diedit -->
+                <div class="space-y-2 max-h-64 overflow-y-auto pr-1" id="categoryManageList">
+                    <!-- Category items injected via JS -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Lightbox / Detail Foto (Tanpa Judul, Bisa Edit Kategori Foto) -->
+    <div id="lightboxModal" class="fixed inset-0 z-50 hidden bg-slate-950/95 backdrop-blur-md flex-col">
+        <div class="px-4 sm:px-6 h-16 flex items-center justify-between text-white border-b border-white/10 shrink-0">
+            <div class="flex items-center gap-2">
+                <span class="text-xs text-slate-400">Kategori:</span>
+                <select id="lbCategorySelect" class="bg-white/10 text-white text-xs sm:text-sm font-medium px-3 py-1.5 rounded-xl border border-white/15 outline-none cursor-pointer">
+                    <!-- Options injected via JS -->
+                </select>
+            </div>
+            <div class="flex items-center gap-2">
+                <a id="lbDownloadBtn" download="foto.jpg" title="Unduh Foto" class="p-2.5 rounded-xl hover:bg-white/10 transition-colors">
+                    <i data-lucide="download" class="w-5 h-5"></i>
+                </a>
+                <button id="lbDeleteBtn" title="Hapus Foto" class="p-2.5 rounded-xl hover:bg-rose-500/20 text-rose-400 transition-colors">
+                    <i data-lucide="trash-2" class="w-5 h-5"></i>
+                </button>
+                <div class="w-px h-6 bg-white/10 mx-1"></div>
+                <button id="closeLightboxBtn" title="Tutup" class="p-2.5 rounded-xl hover:bg-white/10 transition-colors">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+        </div>
+
+        <div class="flex-1 flex items-center justify-center p-4 sm:p-8 overflow-hidden">
+            <img id="lbImage" src="" alt="Preview Foto" class="max-w-full max-h-full object-contain rounded-xl shadow-2xl">
+        </div>
+    </div>
+
+    <!-- Custom Confirmation Modal -->
+    <div id="confirmModal" class="fixed inset-0 z-[60] hidden items-center justify-center p-4 bg-slate-950/70 backdrop-blur-sm">
+        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl max-w-sm w-full p-6 shadow-xl">
+            <h3 id="confirmTitle" class="text-base font-semibold mb-1">Konfirmasi Hapus</h3>
+            <p id="confirmDesc" class="text-sm text-slate-500 dark:text-slate-400 mb-5">Apakah Anda yakin ingin menghapus item ini?</p>
+            <div class="flex items-center justify-end gap-2">
+                <button id="cancelConfirmBtn" class="px-4 py-2 rounded-xl text-sm font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800">Batal</button>
+                <button id="proceedConfirmBtn" class="px-4 py-2 rounded-xl text-sm font-medium bg-rose-600 hover:bg-rose-700 text-white">Hapus</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="fixed bottom-5 right-5 z-[70] transform translate-y-20 opacity-0 transition-all duration-300 bg-slate-900 dark:bg-white text-white dark:text-slate-900 px-4 py-3 rounded-xl shadow-lg text-sm font-medium flex items-center gap-2">
+        <i data-lucide="check-circle-2" class="w-4 h-4"></i>
+        <span id="toastMessage">Berhasil</span>
+    </div>
+
+    <script>
+        lucide.createIcons();
+
+        // ==========================================
+        // 1. DETEKSI OS & PENERAPAN STYLE TEMA
+        // Windows -> Hijau Biru (Teal / Emerald-Cyan)
+        // Android -> Hijau (Emerald / Green)
+        // iOS     -> Abu-abu (Zinc / Neutral Gray)
+        // ==========================================
+        const osThemes = {
+            windows: {
+                label: 'Windows Style • Hijau Biru',
+                primaryBg: 'bg-teal-600 hover:bg-teal-700',
+                brandGradient: 'bg-gradient-to-tr from-teal-600 to-cyan-500',
+                softBg: 'bg-teal-50 dark:bg-teal-500/10 text-teal-600 dark:text-teal-400',
+                activePill: 'bg-gradient-to-r from-teal-600 to-cyan-600 text-white shadow-sm',
+                badgeBg: 'bg-teal-950/75 text-teal-100 border border-teal-500/30',
+                bodyTint: 'bg-teal-50/30 dark:bg-slate-950'
+            },
+            android: {
+                label: 'Android Style • Hijau',
+                primaryBg: 'bg-emerald-600 hover:bg-emerald-700',
+                brandGradient: 'bg-emerald-600',
+                softBg: 'bg-emerald-50 dark:bg-emerald-500/10 text-emerald-600 dark:text-emerald-400',
+                activePill: 'bg-emerald-600 text-white shadow-sm',
+                badgeBg: 'bg-emerald-950/75 text-emerald-100 border border-emerald-500/30',
+                bodyTint: 'bg-emerald-50/30 dark:bg-slate-950'
+            },
+            ios: {
+                label: 'iOS Style • Abu-abu',
+                primaryBg: 'bg-zinc-700 hover:bg-zinc-800 dark:bg-zinc-600 dark:hover:bg-zinc-500',
+                brandGradient: 'bg-zinc-700 dark:bg-zinc-600',
+                softBg: 'bg-zinc-100 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300',
+                activePill: 'bg-zinc-800 text-white dark:bg-zinc-200 dark:text-zinc-900 shadow-sm',
+                badgeBg: 'bg-zinc-900/75 text-zinc-100 border border-zinc-500/30',
+                bodyTint: 'bg-zinc-100/70 dark:bg-zinc-950'
+            }
+        };
+
+        let currentOS = 'windows';
+
+        function detectOS() {
+            const ua = navigator.userAgent || navigator.vendor || window.opera;
+            if (/iPad|iPhone|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)) {
+                return 'ios';
+            }
+            if (/android/i.test(ua)) {
+                return 'android';
+            }
+            if (/Win/i.test(ua)) {
+                return 'windows';
+            }
+            return 'windows'; // Default fallback ke Windows Hijau-Biru
+        }
+
+        function applyOSTheme(osKey) {
+            currentOS = osKey === 'auto' ? detectOS() : osKey;
+            const theme = osThemes[currentOS];
+
+            document.getElementById('osBadge').textContent = theme.label;
+
+            // Update Body Tint
+            document.body.className = `${theme.bodyTint} text-slate-900 dark:text-slate-100 min-h-screen flex flex-col transition-colors duration-300`;
+
+            // Update Brand Logo
+            const brandLogo = document.getElementById('brandLogo');
+            brandLogo.className = `w-9 h-9 rounded-xl flex items-center justify-center text-white shadow-md transition-all ${theme.brandGradient}`;
+
+            // Update Primary Buttons
+            const primaryButtons = [
+                document.getElementById('openUploadBtn'),
+                document.getElementById('emptyUploadBtn'),
+                document.getElementById('submitUploadBtn'),
+                document.getElementById('addCatSubmitBtn')
+            ];
+            primaryButtons.forEach(btn => {
+                if (!btn) return;
+                btn.className = btn.className
+                    .replace(/bg-(teal|emerald|zinc|cyan)-\d+/g, '')
+                    .replace(/hover:bg-(teal|emerald|zinc|cyan)-\d+/g, '')
+                    .replace(/dark:bg-(teal|emerald|zinc|cyan)-\d+/g, '')
+                    .replace(/dark:hover:bg-(teal|emerald|zinc|cyan)-\d+/g, '');
+                btn.classList.add(...theme.primaryBg.split(' '));
+            });
+
+            // Update Upload Icon Wrapper
+            const uploadIconWrapper = document.getElementById('uploadIconWrapper');
+            uploadIconWrapper.className = `w-12 h-12 rounded-full mx-auto flex items-center justify-center ${theme.softBg}`;
+
+            renderCategories();
+            renderGallery();
+        }
+
+        // ==========================================
+        // 2. DATA STATE (Hanya Kategori & Foto)
+        // ==========================================
+        let categories = ['Liburan', 'Keluarga', 'Alam', 'Dokumen'];
+        let activeCategory = 'Semua';
+        let activeOrientation = 'all'; // 'all' | 'horizontal' | 'vertical'
+
+        let photos = [
+            {
+                id: 'p1',
+                category: 'Alam',
+                orientation: 'horizontal',
+                url: 'https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=800&q=80'
+            },
+            {
+                id: 'p2',
+                category: 'Liburan',
+                orientation: 'vertical',
+                url: 'https://images.unsplash.com/photo-1513836279014-a89f7a76ae86?auto=format&fit=crop&w=800&q=80'
+            },
+            {
+                id: 'p3',
+                category: 'Dokumen',
+                orientation: 'horizontal',
+                url: 'https://images.unsplash.com/photo-1498050108023-c5249f4df085?auto=format&fit=crop&w=800&q=80'
+            },
+            {
+                id: 'p4',
+                category: 'Keluarga',
+                orientation: 'vertical',
+                url: 'https://images.unsplash.com/photo-1511895426328-dc8714191300?auto=format&fit=crop&w=800&q=80'
+            },
+            {
+                id: 'p5',
+                category: 'Liburan',
+                orientation: 'horizontal',
+                url: 'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=800&q=80'
+            }
+        ];
+
+        let selectedFiles = [];
+
+        // ==========================================
+        // 3. RENDER KATEGORI & GALERI FOTO
+        // ==========================================
+        function renderCategories() {
+            const container = document.getElementById('categoryFilters');
+            const theme = osThemes[currentOS];
+            container.innerHTML = '';
+
+            const allCats = ['Semua', ...categories];
+            allCats.forEach(cat => {
+                const count = cat === 'Semua' ? photos.length : photos.filter(p => p.category === cat).length;
+                const isActive = activeCategory === cat;
+                const btn = document.createElement('button');
+                btn.className = `px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-medium whitespace-nowrap transition-all flex items-center gap-1.5 ${
+                    isActive
+                        ? theme.activePill
+                        : 'bg-white dark:bg-slate-800/80 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 border border-slate-200/80 dark:border-slate-700/80'
+                }`;
+                btn.innerHTML = `<span>${cat}</span><span class="text-[11px] opacity-75">(${count})</span>`;
+                btn.onclick = () => {
+                    activeCategory = cat;
+                    renderCategories();
+                    renderGallery();
+                };
+                container.appendChild(btn);
+            });
+        }
+
+        function renderGallery() {
+            const photoGrid = document.getElementById('photoGrid');
+            const emptyState = document.getElementById('emptyState');
+            const photoCount = document.getElementById('photoCount');
+            const theme = osThemes[currentOS];
+
+            const filtered = photos.filter(p => {
+                const matchCat = activeCategory === 'Semua' || p.category === activeCategory;
+                const matchOrient = activeOrientation === 'all' || p.orientation === activeOrientation;
+                return matchCat && matchOrient;
+            });
+
+            photoCount.textContent = filtered.length;
+            photoGrid.innerHTML = '';
+
+            if (filtered.length === 0) {
+                photoGrid.classList.add('hidden');
+                emptyState.classList.remove('hidden');
+                emptyState.classList.add('flex');
+                return;
+            }
+
+            photoGrid.classList.remove('hidden');
+            emptyState.classList.add('hidden');
+            emptyState.classList.remove('flex');
+
+            filtered.forEach(photo => {
+                const card = document.createElement('div');
+                card.className = 'group relative break-inside-avoid bg-slate-200 dark:bg-slate-800 rounded-2xl overflow-hidden shadow-sm hover:shadow-lg transition-all cursor-pointer';
+                card.onclick = () => openLightbox(photo.id);
+
+                const orientIcon = photo.orientation === 'vertical' ? 'rectangle-vertical' : 'rectangle-horizontal';
+                const orientLabel = photo.orientation === 'vertical' ? 'Vertikal' : 'Horizontal';
+
+                card.innerHTML = `
+                    <img 
+                        src="${photo.url}" 
+                        alt="Foto kategori ${photo.category}" 
+                        onerror="this.src='https://placehold.co/600x600/334155/cbd5e1?text=Foto'"
+                        class="w-full h-auto block group-hover:scale-105 transition-transform duration-500"
+                        loading="lazy"
+                    >
+                    <div class="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent opacity-60 group-hover:opacity-80 transition-opacity"></div>
+                    <div class="absolute bottom-2.5 left-2.5 right-2.5 flex items-center justify-between gap-1">
+                        <span class="px-2.5 py-1 rounded-lg text-[11px] font-medium backdrop-blur-md truncate ${theme.badgeBg}">
+                            ${photo.category}
+                        </span>
+                        <span title="${orientLabel}" class="p-1.5 rounded-lg backdrop-blur-md bg-black/40 text-white/90 shrink-0">
+                            <i data-lucide="${orientIcon}" class="w-3 h-3"></i>
+                        </span>
+                    </div>
+                `;
+                photoGrid.appendChild(card);
+            });
+
+            lucide.createIcons();
+        }
+
+        // Filter Orientasi Event Listeners
+        document.querySelectorAll('.orient-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                activeOrientation = btn.dataset.orientation;
+                document.querySelectorAll('.orient-btn').forEach(b => {
+                    b.className = 'orient-btn px-3 py-1 rounded-lg font-medium transition-all text-slate-600 dark:text-slate-300 hover:text-slate-900 flex items-center gap-1';
+                });
+                btn.className = 'orient-btn px-3 py-1 rounded-lg font-medium transition-all bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-sm flex items-center gap-1';
+                renderGallery();
+            });
+        });
+
+        // ==========================================
+        // 4. KELOLA & EDIT KATEGORI
+        // ==========================================
+        const categoryModal = document.getElementById('categoryModal');
+
+        function openCategoryModal() {
+            renderCategoryManageList();
+            categoryModal.classList.remove('hidden');
+            categoryModal.classList.add('flex');
+        }
+
+        function closeCategoryModal() {
+            categoryModal.classList.add('hidden');
+            categoryModal.classList.remove('flex');
+        }
+
+        document.getElementById('manageCatBtn').addEventListener('click', openCategoryModal);
+        document.getElementById('mobileManageCatBtn').addEventListener('click', openCategoryModal);
+        document.getElementById('closeCatModalBtn').addEventListener('click', closeCategoryModal);
+
+        function renderCategoryManageList() {
+            const list = document.getElementById('categoryManageList');
+            list.innerHTML = '';
+
+            categories.forEach((cat, index) => {
+                const count = photos.filter(p => p.category === cat).length;
+                const item = document.createElement('div');
+                item.className = 'flex items-center justify-between gap-2 p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200/70 dark:border-slate-700/70';
+
+                item.innerHTML = `
+                    <div class="flex-1 flex items-center gap-2 min-w-0">
+                        <input 
+                            type="text" 
+                            value="${cat}" 
+                            data-index="${index}"
+                            class="cat-edit-input w-full bg-transparent text-sm font-medium px-2 py-1 rounded-lg border border-transparent focus:border-slate-300 dark:focus:border-slate-600 focus:bg-white dark:focus:bg-slate-900 outline-none"
+                        >
+                        <span class="text-xs text-slate-400 shrink-0">${count} foto</span>
+                    </div>
+                    <div class="flex items-center gap-1 shrink-0">
+                        <button type="button" title="Simpan Perubahan Nama" class="save-cat-btn p-1.5 rounded-lg text-emerald-600 hover:bg-emerald-50 dark:hover:bg-emerald-500/10">
+                            <i data-lucide="check" class="w-4 h-4"></i>
+                        </button>
+                        <button type="button" title="Hapus Kategori" class="del-cat-btn p-1.5 rounded-lg text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-500/10">
+                            <i data-lucide="trash-2" class="w-4 h-4"></i>
+                        </button>
+                    </div>
+                `;
+
+                const inputEl = item.querySelector('.cat-edit-input');
+                const saveBtn = item.querySelector('.save-cat-btn');
+                const delBtn = item.querySelector('.del-cat-btn');
+
+                const handleRename = () => {
+                    const newName = inputEl.value.trim();
+                    if (!newName || newName === cat) return;
+                    if (categories.some((c, i) => i !== index && c.toLowerCase() === newName.toLowerCase())) {
+                        showToast('Nama kategori sudah ada');
+                        inputEl.value = cat;
+                        return;
+                    }
+                    photos.forEach(p => {
+                        if (p.category === cat) p.category = newName;
+                    });
+                    if (activeCategory === cat) activeCategory = newName;
+                    categories[index] = newName;
+                    renderCategoryManageList();
+                    renderCategories();
+                    renderGallery();
+                    showToast(`Kategori diubah menjadi "${newName}"`);
+                };
+
+                saveBtn.addEventListener('click', handleRename);
+                inputEl.addEventListener('keydown', (e) => {
+                    if (e.key === 'Enter') {
+                        e.preventDefault();
+                        handleRename();
+                    }
+                });
+
+                delBtn.addEventListener('click', () => {
+                    if (categories.length <= 1) {
+                        showToast('Minimal harus ada 1 kategori');
+                        return;
+                    }
+                    openConfirmModal(
+                        `Hapus Kategori "${cat}"?`,
+                        count > 0
+                            ? `${count} foto di dalamnya akan dipindahkan ke kategori "${categories.find(c => c !== cat)}".`
+                            : 'Kategori kosong ini akan dihapus.',
+                        () => {
+                            const fallbackCat = categories.find(c => c !== cat);
+                            photos.forEach(p => {
+                                if (p.category === cat) p.category = fallbackCat;
+                            });
+                            categories = categories.filter(c => c !== cat);
+                            if (activeCategory === cat) activeCategory = 'Semua';
+                            renderCategoryManageList();
+                            renderCategories();
+                            renderGallery();
+                            showToast(`Kategori "${cat}" dihapus`);
+                        }
+                    );
+                });
+
+                list.appendChild(item);
+            });
+
+            lucide.createIcons();
+        }
+
+        document.getElementById('addCategoryForm').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const input = document.getElementById('newCategoryInput');
+            const name = input.value.trim();
+            if (!name) return;
+
+            if (categories.some(c => c.toLowerCase() === name.toLowerCase())) {
+                showToast('Kategori tersebut sudah ada');
+                return;
+            }
+
+            categories.push(name);
+            input.value = '';
+            renderCategoryManageList();
+            renderCategories();
+            showToast(`Kategori "${name}" ditambahkan`);
+        });
+
+        // ==========================================
+        // 5. UNGGAH FOTO (HANYA PILIH KATEGORI)
+        // ==========================================
+        const uploadModal = document.getElementById('uploadModal');
+        const fileInput = document.getElementById('fileInput');
+        const dropZone = document.getElementById('dropZone');
+        const previewContainer = document.getElementById('previewContainer');
+        const dropZonePrompt = document.getElementById('dropZonePrompt');
+        const submitUploadBtn = document.getElementById('submitUploadBtn');
+
+        function openUploadModal() {
+            const select = document.getElementById('uploadCategorySelect');
+            select.innerHTML = '';
+            categories.forEach(cat => {
+                const opt = document.createElement('option');
+                opt.value = cat;
+                opt.textContent = cat;
+                if (activeCategory !== 'Semua' && activeCategory === cat) opt.selected = true;
+                select.appendChild(opt);
+            });
+            uploadModal.classList.remove('hidden');
+            uploadModal.classList.add('flex');
+        }
+
+        function closeUploadModal() {
+            uploadModal.classList.add('hidden');
+            uploadModal.classList.remove('flex');
+            selectedFiles = [];
+            fileInput.value = '';
+            previewContainer.innerHTML = '';
+            previewContainer.classList.add('hidden');
+            dropZonePrompt.classList.remove('hidden');
+            submitUploadBtn.disabled = true;
+        }
+
+        document.getElementById('openUploadBtn').addEventListener('click', openUploadModal);
+        document.getElementById('emptyUploadBtn').addEventListener('click', openUploadModal);
+        document.getElementById('closeUploadBtn').addEventListener('click', closeUploadModal);
+        document.getElementById('cancelUploadBtn').addEventListener('click', closeUploadModal);
+
+        dropZone.addEventListener('click', () => fileInput.click());
+        dropZone.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            dropZone.classList.add('border-slate-500');
+        });
+        dropZone.addEventListener('dragleave', () => {
+            dropZone.classList.remove('border-slate-500');
+        });
+        dropZone.addEventListener('drop', (e) => {
+            e.preventDefault();
+            dropZone.classList.remove('border-slate-500');
+            if (e.dataTransfer.files.length) handleFilesSelection(e.dataTransfer.files);
+        });
+
+        fileInput.addEventListener('change', (e) => {
+            if (e.target.files.length) handleFilesSelection(e.target.files);
+        });
+
+        function handleFilesSelection(fileList) {
+            selectedFiles = Array.from(fileList).filter(f => f.type.startsWith('image/'));
+            if (!selectedFiles.length) {
+                showToast('Pilih file gambar yang valid');
+                return;
+            }
+
+            dropZonePrompt.classList.add('hidden');
+            previewContainer.classList.remove('hidden');
+            previewContainer.innerHTML = '';
+
+            selectedFiles.forEach(file => {
+                const url = URL.createObjectURL(file);
+                const img = document.createElement('img');
+                img.src = url;
+                img.className = 'w-full h-20 object-cover rounded-xl border border-slate-200 dark:border-slate-700';
+                previewContainer.appendChild(img);
+            });
+
+            submitUploadBtn.disabled = false;
+        }
+
+        document.getElementById('uploadForm').addEventListener('submit', (e) => {
+            e.preventDefault();
+            if (!selectedFiles.length) return;
+
+            const chosenCategory = document.getElementById('uploadCategorySelect').value;
+            const filesToProcess = [...selectedFiles];
+            let processedCount = 0;
+
+            filesToProcess.forEach((file, idx) => {
+                const objectUrl = URL.createObjectURL(file);
+                const imgProbe = new Image();
+                
+                imgProbe.onload = () => {
+                    // Deteksi otomatis orientasi horizontal atau vertikal berdasarkan dimensi asli foto
+                    const orientation = imgProbe.naturalHeight > imgProbe.naturalWidth ? 'vertical' : 'horizontal';
+                    photos.unshift({
+                        id: 'p_' + Date.now() + '_' + idx,
+                        category: chosenCategory,
+                        orientation: orientation,
+                        url: objectUrl
+                    });
+
+                    processedCount++;
+                    if (processedCount === filesToProcess.length) {
+                        closeUploadModal();
+                        renderCategories();
+                        renderGallery();
+                        showToast(`${processedCount} foto disimpan ke "${chosenCategory}"`);
+                    }
+                };
+
+                imgProbe.onerror = () => {
+                    photos.unshift({
+                        id: 'p_' + Date.now() + '_' + idx,
+                        category: chosenCategory,
+                        orientation: 'horizontal',
+                        url: objectUrl
+                    });
+
+                    processedCount++;
+                    if (processedCount === filesToProcess.length) {
+                        closeUploadModal();
+                        renderCategories();
+                        renderGallery();
+                        showToast(`${processedCount} foto disimpan ke "${chosenCategory}"`);
+                    }
+                };
+
+                imgProbe.src = objectUrl;
+            });
+        });
+
+        // ==========================================
+        // 6. LIGHTBOX & EDIT KATEGORI PER FOTO
+        // ==========================================
+        let currentLightboxPhotoId = null;
+
+        function openLightbox(photoId) {
+            const photo = photos.find(p => p.id === photoId);
+            if (!photo) return;
+            currentLightboxPhotoId = photoId;
+
+            document.getElementById('lbImage').src = photo.url;
+            document.getElementById('lbDownloadBtn').href = photo.url;
+            document.getElementById('lbDownloadBtn').download = `foto-${photo.category.toLowerCase()}.jpg`;
+
+            const lbSelect = document.getElementById('lbCategorySelect');
+            lbSelect.innerHTML = '';
+            categories.forEach(cat => {
+                const opt = document.createElement('option');
+                opt.value = cat;
+                opt.textContent = cat;
+                opt.className = 'text-slate-900 bg-white';
+                if (cat === photo.category) opt.selected = true;
+                lbSelect.appendChild(opt);
+            });
+
+            const modal = document.getElementById('lightboxModal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeLightbox() {
+            const modal = document.getElementById('lightboxModal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+            currentLightboxPhotoId = null;
+        }
+
+        document.getElementById('closeLightboxBtn').addEventListener('click', closeLightbox);
+
+        document.getElementById('lbCategorySelect').addEventListener('change', (e) => {
+            if (!currentLightboxPhotoId) return;
+            const photo = photos.find(p => p.id === currentLightboxPhotoId);
+            if (photo) {
+                photo.category = e.target.value;
+                renderCategories();
+                renderGallery();
+                showToast(`Kategori foto diubah ke "${photo.category}"`);
+            }
+        });
+
+        document.getElementById('lbDeleteBtn').addEventListener('click', () => {
+            if (!currentLightboxPhotoId) return;
+            openConfirmModal(
+                'Hapus Foto?',
+                'Foto ini akan dihapus permanen dari galeri.',
+                () => {
+                    photos = photos.filter(p => p.id !== currentLightboxPhotoId);
+                    closeLightbox();
+                    renderCategories();
+                    renderGallery();
+                    showToast('Foto berhasil dihapus');
+                }
+            );
+        });
+
+        // ==========================================
+        // 7. MODAL KONFIRMASI & TOAST
+        // ==========================================
+        let confirmCallback = null;
+
+        function openConfirmModal(title, desc, onConfirm) {
+            document.getElementById('confirmTitle').textContent = title;
+            document.getElementById('confirmDesc').textContent = desc;
+            confirmCallback = onConfirm;
+            const modal = document.getElementById('confirmModal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeConfirmModal() {
+            const modal = document.getElementById('confirmModal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+            confirmCallback = null;
+        }
+
+        document.getElementById('cancelConfirmBtn').addEventListener('click', closeConfirmModal);
+        document.getElementById('proceedConfirmBtn').addEventListener('click', () => {
+            if (confirmCallback) confirmCallback();
+            closeConfirmModal();
+        });
+
+        let toastTimer;
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            document.getElementById('toastMessage').textContent = msg;
+            toast.classList.remove('translate-y-20', 'opacity-0');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                toast.classList.add('translate-y-20', 'opacity-0');
+            }, 2600);
+        }
+
+        // ==========================================
+        // 8. TEMA TERANG / GELAP OTOMATIS SISTEM
+        // ==========================================
+        const systemDarkQuery = window.matchMedia('(prefers-color-scheme: dark)');
+        let colorMode = localStorage.getItem('galeri_color_mode') || 'system'; // 'system' | 'light' | 'dark'
+
+        function applyColorScheme(mode) {
+            colorMode = mode;
+            localStorage.setItem('galeri_color_mode', mode);
+
+            const isDark = mode === 'dark' || (mode === 'system' && systemDarkQuery.matches);
+            document.documentElement.classList.toggle('dark', isDark);
+
+            // Perbarui ikon & label tombol mode
+            const iconSystem = document.getElementById('themeIconSystem');
+            const iconLight = document.getElementById('themeIconLight');
+            const iconDark = document.getElementById('themeIconDark');
+            const labelEl = document.getElementById('themeLabel');
+            const toggleBtn = document.getElementById('themeToggle');
+
+            iconSystem.classList.add('hidden');
+            iconLight.classList.add('hidden');
+            iconDark.classList.add('hidden');
+
+            if (mode === 'system') {
+                iconSystem.classList.remove('hidden');
+                labelEl.textContent = 'Sistem';
+                toggleBtn.title = `Mode: Otomatis Sistem (${isDark ? 'Gelap' : 'Terang'})`;
+            } else if (mode === 'light') {
+                iconLight.classList.remove('hidden');
+                labelEl.textContent = 'Terang';
+                toggleBtn.title = 'Mode: Terang';
+            } else {
+                iconDark.classList.remove('hidden');
+                labelEl.textContent = 'Gelap';
+                toggleBtn.title = 'Mode: Gelap';
+            }
+        }
+
+        // Dengarkan perubahan mode gelap/terang perangkat pengunjung secara langsung
+        systemDarkQuery.addEventListener('change', () => {
+            if (colorMode === 'system') {
+                applyColorScheme('system');
+            }
+        });
+
+        // Klik tombol untuk berganti antara: Otomatis Sistem -> Terang -> Gelap
+        document.getElementById('themeToggle').addEventListener('click', () => {
+            const nextMode = colorMode === 'system' ? 'light' : (colorMode === 'light' ? 'dark' : 'system');
+            applyColorScheme(nextMode);
+            const modeNames = { system: 'Otomatis Sistem', light: 'Mode Terang', dark: 'Mode Gelap' };
+            showToast(`Tampilan: ${modeNames[nextMode]}`);
+        });
+
+        // ==========================================
+        // 9. INISIALISASI HALAMAN
+        // ==========================================
+        applyColorScheme(colorMode);
+        applyOSTheme('auto');
+    </script>
+</body>
+</html>
