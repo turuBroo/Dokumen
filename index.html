@@ -50,6 +50,15 @@
                 </button>
 
                 <button 
+                    id="backupBtn" 
+                    title="Cadangkan / Pulihkan Data Galeri"
+                    class="flex items-center gap-1.5 px-3 py-2 rounded-xl text-sm font-medium bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition-colors"
+                >
+                    <i data-lucide="hard-drive-download" class="w-4 h-4"></i>
+                    <span class="hidden xl:inline">Cadangan</span>
+                </button>
+
+                <button 
                     id="themeToggle" 
                     title="Mode Tampilan: Otomatis Sistem"
                     aria-label="Mode Gelap/Terang/Sistem"
@@ -109,25 +118,46 @@
             </div>
         </div>
 
-        <!-- Photo Grid (Masonry Layout: Mendukung rasio asli Horizontal & Vertikal tanpa terpotong) -->
-        <div id="photoGrid" class="columns-2 sm:columns-3 md:columns-4 lg:columns-5 gap-3 sm:gap-4 space-y-3 sm:space-y-4">
-            <!-- Photo cards injected via JS -->
+        <!-- Masonry Photo Grid (Mendukung Horizontal & Vertikal secara alami) -->
+        <div id="photoGrid" class="columns-2 sm:columns-3 md:columns-4 lg:columns-5 gap-4 space-y-4">
+            <!-- Photo cards generated dynamically -->
         </div>
 
         <!-- Empty State -->
         <div id="emptyState" class="hidden flex-col items-center justify-center py-20 text-center">
-            <div class="w-16 h-16 rounded-2xl bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-slate-400 mb-4">
-                <i data-lucide="image" class="w-8 h-8"></i>
+            <div class="w-16 h-16 rounded-2xl bg-slate-100 dark:bg-slate-800/80 flex items-center justify-center mb-4 text-slate-400">
+                <i data-lucide="image-off" class="w-8 h-8"></i>
             </div>
-            <h3 class="text-base font-semibold mb-1">Belum ada foto di kategori ini</h3>
-            <p class="text-sm text-slate-500 dark:text-slate-400 max-w-xs mb-5">
-                Silakan unggah foto baru dan pilih kategori yang sesuai.
+            <h3 class="text-base font-semibold text-slate-900 dark:text-white mb-1">Belum ada foto</h3>
+            <p class="text-sm text-slate-500 dark:text-slate-400 max-w-sm mb-5">
+                Belum ada foto pada filter atau kategori ini.
             </p>
             <button id="emptyUploadBtn" class="px-5 py-2.5 rounded-xl text-sm font-medium text-white transition-all">
                 Unggah Foto
             </button>
         </div>
     </main>
+
+    <!-- Modal Kelola Kategori (Tambah, Edit Nama, Hapus) -->
+    <div id="categoryModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/60 backdrop-blur-sm">
+        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl w-full max-w-md overflow-hidden shadow-2xl">
+            <div class="px-5 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+                <h2 class="font-semibold text-base">Kelola & Edit Kategori</h2>
+                <button id="closeCatModalBtn" class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <div class="p-5 space-y-4">
+                <form id="addCategoryForm" class="flex items-center gap-2">
+                    <input type="text" id="newCategoryInput" placeholder="Nama kategori baru..." class="flex-1 px-3.5 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-sm outline-none">
+                    <button type="submit" id="addCatSubmitBtn" class="px-4 py-2 rounded-xl text-sm font-medium text-white transition-all shrink-0">
+                        Tambah
+                    </button>
+                </form>
+                <div id="categoryManageList" class="space-y-2 max-h-64 overflow-y-auto pr-1"></div>
+            </div>
+        </div>
+    </div>
 
     <!-- Upload Modal (Tanpa Input Judul) -->
     <div id="uploadModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/60 backdrop-blur-sm">
@@ -171,34 +201,29 @@
         </div>
     </div>
 
-    <!-- Modal Kelola & Edit Kategori -->
-    <div id="categoryModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/60 backdrop-blur-sm">
+    <!-- Modal Cadangan / Backup Data (Untuk GitHub Pages / Pindah Perangkat) -->
+    <div id="backupModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/60 backdrop-blur-sm">
         <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl w-full max-w-md overflow-hidden shadow-2xl">
             <div class="px-5 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
-                <h2 class="font-semibold text-base">Kelola Kategori</h2>
-                <button id="closeCatModalBtn" class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800">
+                <h2 class="font-semibold text-base">Cadangan & Pemulihan Galeri</h2>
+                <button id="closeBackupModalBtn" class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800">
                     <i data-lucide="x" class="w-5 h-5"></i>
                 </button>
             </div>
-
             <div class="p-5 space-y-4">
-                <!-- Tambah Kategori Baru -->
-                <form id="addCategoryForm" class="flex gap-2">
-                    <input 
-                        type="text" 
-                        id="newCategoryInput" 
-                        placeholder="Nama kategori baru..." 
-                        required
-                        class="flex-1 px-3.5 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-sm outline-none"
-                    >
-                    <button type="submit" id="addCatSubmitBtn" class="px-4 py-2 rounded-xl text-sm font-medium text-white shrink-0 transition-all">
-                        Tambah
+                <p class="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
+                    Semua foto Anda otomatis tersimpan permanen di penyimpanan browser perangkat ini meskipun halaman di-refresh. Gunakan tombol di bawah jika ingin memindahkan foto ke perangkat lain atau menyimpannya ke GitHub.
+                </p>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <button id="exportDataBtn" class="flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-sm font-medium bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 transition-colors">
+                        <i data-lucide="download" class="w-4 h-4"></i>
+                        <span>Unduh Cadangan</span>
                     </button>
-                </form>
-
-                <!-- Daftar Kategori yang Bisa Diedit -->
-                <div class="space-y-2 max-h-64 overflow-y-auto pr-1" id="categoryManageList">
-                    <!-- Category items injected via JS -->
+                    <label class="flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-sm font-medium bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 transition-colors cursor-pointer">
+                        <i data-lucide="upload" class="w-4 h-4"></i>
+                        <span>Pulihkan File</span>
+                        <input type="file" id="importDataInput" accept=".json" class="hidden">
+                    </label>
                 </div>
             </div>
         </div>
@@ -254,44 +279,41 @@
         lucide.createIcons();
 
         // ==========================================
-        // 1. DETEKSI OS & PENERAPAN STYLE TEMA
-        // Windows -> Hijau Biru (Teal / Emerald-Cyan)
-        // Android -> Hijau (Emerald / Green)
-        // iOS     -> Abu-abu (Zinc / Neutral Gray)
+        // 1. KONFIGURASI TEMA OTOMATIS BERDASARKAN OS
+        // Windows: Hijau Biru (Teal/Cyan)
+        // Android: Hijau (Emerald)
+        // iOS: Abu-abu (Zinc/Neutral)
         // ==========================================
         const osThemes = {
             windows: {
-                label: 'Windows Style • Hijau Biru',
-                primaryBg: 'bg-teal-600 hover:bg-teal-700',
-                brandGradient: 'bg-gradient-to-tr from-teal-600 to-cyan-500',
-                softBg: 'bg-teal-50 dark:bg-teal-500/10 text-teal-600 dark:text-teal-400',
+                name: 'Windows (Hijau Biru)',
+                logoBg: 'bg-gradient-to-br from-teal-500 to-cyan-600 shadow-teal-500/25',
+                primaryBtn: 'bg-gradient-to-r from-teal-600 to-cyan-600 hover:from-teal-700 hover:to-cyan-700',
                 activePill: 'bg-gradient-to-r from-teal-600 to-cyan-600 text-white shadow-sm',
-                badgeBg: 'bg-teal-950/75 text-teal-100 border border-teal-500/30',
-                bodyTint: 'bg-teal-50/30 dark:bg-slate-950'
+                badgeBg: 'bg-teal-600/85 text-white',
+                uploadIcon: 'bg-teal-50 dark:bg-teal-500/15 text-teal-600 dark:text-teal-400'
             },
             android: {
-                label: 'Android Style • Hijau',
-                primaryBg: 'bg-emerald-600 hover:bg-emerald-700',
-                brandGradient: 'bg-emerald-600',
-                softBg: 'bg-emerald-50 dark:bg-emerald-500/10 text-emerald-600 dark:text-emerald-400',
+                name: 'Android (Hijau)',
+                logoBg: 'bg-emerald-600 shadow-emerald-600/25',
+                primaryBtn: 'bg-emerald-600 hover:bg-emerald-700',
                 activePill: 'bg-emerald-600 text-white shadow-sm',
-                badgeBg: 'bg-emerald-950/75 text-emerald-100 border border-emerald-500/30',
-                bodyTint: 'bg-emerald-50/30 dark:bg-slate-950'
+                badgeBg: 'bg-emerald-600/85 text-white',
+                uploadIcon: 'bg-emerald-50 dark:bg-emerald-500/15 text-emerald-600 dark:text-emerald-400'
             },
             ios: {
-                label: 'iOS Style • Abu-abu',
-                primaryBg: 'bg-zinc-700 hover:bg-zinc-800 dark:bg-zinc-600 dark:hover:bg-zinc-500',
-                brandGradient: 'bg-zinc-700 dark:bg-zinc-600',
-                softBg: 'bg-zinc-100 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300',
+                name: 'iOS (Abu-abu)',
+                logoBg: 'bg-zinc-700 dark:bg-zinc-600 shadow-zinc-500/20',
+                primaryBtn: 'bg-zinc-800 hover:bg-zinc-900 dark:bg-zinc-200 dark:hover:bg-white dark:text-zinc-900',
                 activePill: 'bg-zinc-800 text-white dark:bg-zinc-200 dark:text-zinc-900 shadow-sm',
-                badgeBg: 'bg-zinc-900/75 text-zinc-100 border border-zinc-500/30',
-                bodyTint: 'bg-zinc-100/70 dark:bg-zinc-950'
+                badgeBg: 'bg-zinc-800/85 text-white',
+                uploadIcon: 'bg-zinc-100 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300'
             }
         };
 
         let currentOS = 'windows';
 
-        function detectOS() {
+        function detectDeviceOS() {
             const ua = navigator.userAgent || navigator.vendor || window.opera;
             if (/iPad|iPhone|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)) {
                 return 'ios';
@@ -299,91 +321,184 @@
             if (/android/i.test(ua)) {
                 return 'android';
             }
-            if (/Win/i.test(ua)) {
-                return 'windows';
-            }
-            return 'windows'; // Default fallback ke Windows Hijau-Biru
+            return 'windows';
         }
 
-        function applyOSTheme(osKey) {
-            currentOS = osKey === 'auto' ? detectOS() : osKey;
+        function applyOSTheme(mode = 'auto') {
+            currentOS = mode === 'auto' ? detectDeviceOS() : mode;
             const theme = osThemes[currentOS];
 
-            document.getElementById('osBadge').textContent = theme.label;
-
-            // Update Body Tint
-            document.body.className = `${theme.bodyTint} text-slate-900 dark:text-slate-100 min-h-screen flex flex-col transition-colors duration-300`;
-
-            // Update Brand Logo
-            const brandLogo = document.getElementById('brandLogo');
-            brandLogo.className = `w-9 h-9 rounded-xl flex items-center justify-center text-white shadow-md transition-all ${theme.brandGradient}`;
-
-            // Update Primary Buttons
-            const primaryButtons = [
-                document.getElementById('openUploadBtn'),
-                document.getElementById('emptyUploadBtn'),
-                document.getElementById('submitUploadBtn'),
-                document.getElementById('addCatSubmitBtn')
-            ];
-            primaryButtons.forEach(btn => {
-                if (!btn) return;
-                btn.className = btn.className
-                    .replace(/bg-(teal|emerald|zinc|cyan)-\d+/g, '')
-                    .replace(/hover:bg-(teal|emerald|zinc|cyan)-\d+/g, '')
-                    .replace(/dark:bg-(teal|emerald|zinc|cyan)-\d+/g, '')
-                    .replace(/dark:hover:bg-(teal|emerald|zinc|cyan)-\d+/g, '');
-                btn.classList.add(...theme.primaryBg.split(' '));
-            });
-
-            // Update Upload Icon Wrapper
-            const uploadIconWrapper = document.getElementById('uploadIconWrapper');
-            uploadIconWrapper.className = `w-12 h-12 rounded-full mx-auto flex items-center justify-center ${theme.softBg}`;
+            document.getElementById('osBadge').textContent = `Tema ${theme.name}`;
+            document.getElementById('brandLogo').className = `w-9 h-9 rounded-xl flex items-center justify-center text-white shadow-md transition-all ${theme.logoBg}`;
+            document.getElementById('openUploadBtn').className = `flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-medium text-white shadow-sm active:scale-95 transition-all ${theme.primaryBtn}`;
+            document.getElementById('emptyUploadBtn').className = `px-5 py-2.5 rounded-xl text-sm font-medium text-white transition-all ${theme.primaryBtn}`;
+            document.getElementById('submitUploadBtn').className = `px-5 py-2 rounded-xl text-sm font-medium text-white disabled:opacity-40 disabled:cursor-not-allowed transition-all ${theme.primaryBtn}`;
+            document.getElementById('addCatSubmitBtn').className = `px-4 py-2 rounded-xl text-sm font-medium text-white transition-all shrink-0 ${theme.primaryBtn}`;
+            document.getElementById('uploadIconWrapper').className = `w-12 h-12 rounded-full mx-auto flex items-center justify-center ${theme.uploadIcon}`;
 
             renderCategories();
             renderGallery();
         }
 
         // ==========================================
-        // 2. DATA STATE (Hanya Kategori & Foto)
+        // 2. PENYIMPANAN PERMANEN (IndexedDB) & STATE
         // ==========================================
-        let categories = ['Liburan', 'Keluarga', 'Alam', 'Dokumen'];
-        let activeCategory = 'Semua';
-        let activeOrientation = 'all'; // 'all' | 'horizontal' | 'vertical'
+        const DB_NAME = 'GaleriFotoPermanenDB';
+        const DB_VERSION = 1;
+        const STORE_PHOTOS = 'photos';
+        const STORE_META = 'meta';
 
-        let photos = [
+        const defaultCategories = ['Liburan', 'Keluarga', 'Alam', 'Dokumen'];
+        const defaultPhotos = [
             {
                 id: 'p1',
                 category: 'Alam',
                 orientation: 'horizontal',
-                url: 'https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=800&q=80'
+                url: 'https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=800&q=80',
+                createdAt: 1
             },
             {
                 id: 'p2',
                 category: 'Liburan',
                 orientation: 'vertical',
-                url: 'https://images.unsplash.com/photo-1513836279014-a89f7a76ae86?auto=format&fit=crop&w=800&q=80'
+                url: 'https://images.unsplash.com/photo-1513836279014-a89f7a76ae86?auto=format&fit=crop&w=800&q=80',
+                createdAt: 2
             },
             {
                 id: 'p3',
                 category: 'Dokumen',
                 orientation: 'horizontal',
-                url: 'https://images.unsplash.com/photo-1498050108023-c5249f4df085?auto=format&fit=crop&w=800&q=80'
+                url: 'https://images.unsplash.com/photo-1498050108023-c5249f4df085?auto=format&fit=crop&w=800&q=80',
+                createdAt: 3
             },
             {
                 id: 'p4',
                 category: 'Keluarga',
                 orientation: 'vertical',
-                url: 'https://images.unsplash.com/photo-1511895426328-dc8714191300?auto=format&fit=crop&w=800&q=80'
+                url: 'https://images.unsplash.com/photo-1511895426328-dc8714191300?auto=format&fit=crop&w=800&q=80',
+                createdAt: 4
             },
             {
                 id: 'p5',
                 category: 'Liburan',
                 orientation: 'horizontal',
-                url: 'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=800&q=80'
+                url: 'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=800&q=80',
+                createdAt: 5
             }
         ];
 
+        let dbInstance = null;
+        let categories = [...defaultCategories];
+        let photos = [];
+        let activeCategory = 'Semua';
+        let activeOrientation = 'all'; // 'all' | 'horizontal' | 'vertical'
         let selectedFiles = [];
+
+        function openDatabase() {
+            return new Promise((resolve, reject) => {
+                const request = indexedDB.open(DB_NAME, DB_VERSION);
+                request.onupgradeneeded = (e) => {
+                    const db = e.target.result;
+                    if (!db.objectStoreNames.contains(STORE_PHOTOS)) {
+                        db.createObjectStore(STORE_PHOTOS, { keyPath: 'id' });
+                    }
+                    if (!db.objectStoreNames.contains(STORE_META)) {
+                        db.createObjectStore(STORE_META, { keyPath: 'key' });
+                    }
+                };
+                request.onsuccess = (e) => {
+                    dbInstance = e.target.result;
+                    resolve(dbInstance);
+                };
+                request.onerror = (e) => reject(e.target.error);
+            });
+        }
+
+        function saveCategoriesToDB() {
+            if (!dbInstance) return;
+            const tx = dbInstance.transaction(STORE_META, 'readwrite');
+            tx.objectStore(STORE_META).put({ key: 'categories', value: categories });
+        }
+
+        function savePhotoToDB(photoRecord) {
+            return new Promise((resolve, reject) => {
+                if (!dbInstance) return resolve();
+                const tx = dbInstance.transaction(STORE_PHOTOS, 'readwrite');
+                const req = tx.objectStore(STORE_PHOTOS).put(photoRecord);
+                req.onsuccess = () => resolve();
+                req.onerror = (e) => reject(e.target.error);
+            });
+        }
+
+        function deletePhotoFromDB(photoId) {
+            return new Promise((resolve, reject) => {
+                if (!dbInstance) return resolve();
+                const tx = dbInstance.transaction(STORE_PHOTOS, 'readwrite');
+                const req = tx.objectStore(STORE_PHOTOS).delete(photoId);
+                req.onsuccess = () => resolve();
+                req.onerror = (e) => reject(e.target.error);
+            });
+        }
+
+        async function loadGalleryFromDB() {
+            try {
+                await openDatabase();
+
+                // Muat kategori
+                const savedCats = await new Promise((resolve) => {
+                    const tx = dbInstance.transaction(STORE_META, 'readonly');
+                    const req = tx.objectStore(STORE_META).get('categories');
+                    req.onsuccess = () => resolve(req.result ? req.result.value : null);
+                    req.onerror = () => resolve(null);
+                });
+
+                if (savedCats && Array.isArray(savedCats) && savedCats.length > 0) {
+                    categories = savedCats;
+                } else {
+                    categories = [...defaultCategories];
+                    saveCategoriesToDB();
+                }
+
+                // Muat foto
+                const savedPhotos = await new Promise((resolve) => {
+                    const tx = dbInstance.transaction(STORE_PHOTOS, 'readonly');
+                    const req = tx.objectStore(STORE_PHOTOS).getAll();
+                    req.onsuccess = () => resolve(req.result || []);
+                    req.onerror = () => resolve([]);
+                });
+
+                const initializedFlag = await new Promise((resolve) => {
+                    const tx = dbInstance.transaction(STORE_META, 'readonly');
+                    const req = tx.objectStore(STORE_META).get('initialized');
+                    req.onsuccess = () => resolve(req.result ? req.result.value : false);
+                    req.onerror = () => resolve(false);
+                });
+
+                if (!initializedFlag && savedPhotos.length === 0) {
+                    // Pertama kali dibuka: isi dengan foto contoh awal dan simpan ke DB
+                    for (const item of defaultPhotos) {
+                        await savePhotoToDB(item);
+                    }
+                    const tx = dbInstance.transaction(STORE_META, 'readwrite');
+                    tx.objectStore(STORE_META).put({ key: 'initialized', value: true });
+                    photos = [...defaultPhotos].reverse();
+                } else {
+                    // Urutkan dari yang terbaru diunggah
+                    photos = savedPhotos
+                        .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0))
+                        .map(item => {
+                            // Jika tersimpan sebagai Blob asli, buat URL permanen untuk sesi ini
+                            if (item.blob instanceof Blob) {
+                                return { ...item, url: URL.createObjectURL(item.blob) };
+                            }
+                            return item;
+                        });
+                }
+            } catch (err) {
+                console.error('Gagal memuat IndexedDB:', err);
+                photos = [...defaultPhotos];
+            }
+        }
 
         // ==========================================
         // 3. RENDER KATEGORI & GALERI FOTO
@@ -545,10 +660,14 @@
                         return;
                     }
                     photos.forEach(p => {
-                        if (p.category === cat) p.category = newName;
+                        if (p.category === cat) {
+                            p.category = newName;
+                            savePhotoToDB({ ...p, url: p.blob ? '' : p.url });
+                        }
                     });
                     if (activeCategory === cat) activeCategory = newName;
                     categories[index] = newName;
+                    saveCategoriesToDB();
                     renderCategoryManageList();
                     renderCategories();
                     renderGallery();
@@ -576,9 +695,13 @@
                         () => {
                             const fallbackCat = categories.find(c => c !== cat);
                             photos.forEach(p => {
-                                if (p.category === cat) p.category = fallbackCat;
+                                if (p.category === cat) {
+                                    p.category = fallbackCat;
+                                    savePhotoToDB({ ...p, url: p.blob ? '' : p.url });
+                                }
                             });
                             categories = categories.filter(c => c !== cat);
+                            saveCategoriesToDB();
                             if (activeCategory === cat) activeCategory = 'Semua';
                             renderCategoryManageList();
                             renderCategories();
@@ -606,12 +729,15 @@
             }
 
             categories.push(name);
+            saveCategoriesToDB();
             input.value = '';
             renderCategoryManageList();
             renderCategories();
             showToast(`Kategori "${name}" ditambahkan`);
         });
 
+        // ==========================================
+        // 5. UNGGAH FOTO (SIMPAN PERMANEN KE INDEXEDDB)
         // ==========================================
         // 5. UNGGAH FOTO (HANYA PILIH KATEGORI)
         // ==========================================
@@ -704,14 +830,26 @@
                 const objectUrl = URL.createObjectURL(file);
                 const imgProbe = new Image();
                 
-                imgProbe.onload = () => {
-                    // Deteksi otomatis orientasi horizontal atau vertikal berdasarkan dimensi asli foto
-                    const orientation = imgProbe.naturalHeight > imgProbe.naturalWidth ? 'vertical' : 'horizontal';
-                    photos.unshift({
-                        id: 'p_' + Date.now() + '_' + idx,
+                const finalizeSave = async (orientation) => {
+                    const photoId = 'p_' + Date.now() + '_' + idx;
+                    const createdAt = Date.now() + idx;
+
+                    // Simpan file Blob langsung ke IndexedDB agar tetap ada setelah halaman di-refresh
+                    await savePhotoToDB({
+                        id: photoId,
                         category: chosenCategory,
                         orientation: orientation,
-                        url: objectUrl
+                        blob: file,
+                        createdAt: createdAt
+                    });
+
+                    photos.unshift({
+                        id: photoId,
+                        category: chosenCategory,
+                        orientation: orientation,
+                        blob: file,
+                        url: objectUrl,
+                        createdAt: createdAt
                     });
 
                     processedCount++;
@@ -719,25 +857,17 @@
                         closeUploadModal();
                         renderCategories();
                         renderGallery();
-                        showToast(`${processedCount} foto disimpan ke "${chosenCategory}"`);
+                        showToast(`${processedCount} foto tersimpan permanen di "${chosenCategory}"`);
                     }
                 };
 
-                imgProbe.onerror = () => {
-                    photos.unshift({
-                        id: 'p_' + Date.now() + '_' + idx,
-                        category: chosenCategory,
-                        orientation: 'horizontal',
-                        url: objectUrl
-                    });
+                imgProbe.onload = () => {
+                    const orientation = imgProbe.naturalHeight > imgProbe.naturalWidth ? 'vertical' : 'horizontal';
+                    finalizeSave(orientation);
+                };
 
-                    processedCount++;
-                    if (processedCount === filesToProcess.length) {
-                        closeUploadModal();
-                        renderCategories();
-                        renderGallery();
-                        showToast(`${processedCount} foto disimpan ke "${chosenCategory}"`);
-                    }
+                imgProbe.onerror = () => {
+                    finalizeSave('horizontal');
                 };
 
                 imgProbe.src = objectUrl;
@@ -788,6 +918,7 @@
             const photo = photos.find(p => p.id === currentLightboxPhotoId);
             if (photo) {
                 photo.category = e.target.value;
+                savePhotoToDB({ ...photo, url: photo.blob ? '' : photo.url });
                 renderCategories();
                 renderGallery();
                 showToast(`Kategori foto diubah ke "${photo.category}"`);
@@ -799,7 +930,8 @@
             openConfirmModal(
                 'Hapus Foto?',
                 'Foto ini akan dihapus permanen dari galeri.',
-                () => {
+                async () => {
+                    await deletePhotoFromDB(currentLightboxPhotoId);
                     photos = photos.filter(p => p.id !== currentLightboxPhotoId);
                     closeLightbox();
                     renderCategories();
@@ -807,6 +939,80 @@
                     showToast('Foto berhasil dihapus');
                 }
             );
+        });
+
+        // ==========================================
+        // 6B. CADANGAN & PEMULIHAN DATA (EKSPOR / IMPOR)
+        // ==========================================
+        const backupModal = document.getElementById('backupModal');
+        document.getElementById('backupBtn').addEventListener('click', () => {
+            backupModal.classList.remove('hidden');
+            backupModal.classList.add('flex');
+        });
+        document.getElementById('closeBackupModalBtn').addEventListener('click', () => {
+            backupModal.classList.add('hidden');
+            backupModal.classList.remove('flex');
+        });
+
+        function blobToDataURL(blob) {
+            return new Promise((resolve) => {
+                const reader = new FileReader();
+                reader.onloadend = () => resolve(reader.result);
+                reader.readAsDataURL(blob);
+            });
+        }
+
+        document.getElementById('exportDataBtn').addEventListener('click', async () => {
+            showToast('Menyiapkan file cadangan...');
+            const exportedPhotos = [];
+            for (const p of photos) {
+                const dataUrl = p.blob instanceof Blob ? await blobToDataURL(p.blob) : p.url;
+                exportedPhotos.push({
+                    id: p.id,
+                    category: p.category,
+                    orientation: p.orientation,
+                    url: dataUrl,
+                    createdAt: p.createdAt || Date.now()
+                });
+            }
+            const payload = JSON.stringify({ categories, photos: exportedPhotos });
+            const fileBlob = new Blob([payload], { type: 'application/json' });
+            const downloadUrl = URL.createObjectURL(fileBlob);
+            const a = document.createElement('a');
+            a.href = downloadUrl;
+            a.download = `cadangan-galeri-foto-${new Date().toISOString().slice(0, 10)}.json`;
+            a.click();
+            URL.revokeObjectURL(downloadUrl);
+            showToast('File cadangan berhasil diunduh');
+        });
+
+        document.getElementById('importDataInput').addEventListener('change', async (e) => {
+            const file = e.target.files[0];
+            if (!file) return;
+            try {
+                const text = await file.text();
+                const parsed = JSON.parse(text);
+                if (!Array.isArray(parsed.photos) || !Array.isArray(parsed.categories)) {
+                    showToast('Format file cadangan tidak valid');
+                    return;
+                }
+                categories = parsed.categories;
+                saveCategoriesToDB();
+
+                for (const item of parsed.photos) {
+                    await savePhotoToDB(item);
+                }
+
+                await loadGalleryFromDB();
+                renderCategories();
+                renderGallery();
+                backupModal.classList.add('hidden');
+                backupModal.classList.remove('flex');
+                showToast('Galeri berhasil dipulihkan!');
+            } catch (err) {
+                showToast('Gagal membaca file cadangan');
+            }
+            e.target.value = '';
         });
 
         // ==========================================
@@ -904,8 +1110,11 @@
         // ==========================================
         // 9. INISIALISASI HALAMAN
         // ==========================================
-        applyColorScheme(colorMode);
-        applyOSTheme('auto');
+        (async function initApp() {
+            applyColorScheme(colorMode);
+            await loadGalleryFromDB();
+            applyOSTheme('auto');
+        })();
     </script>
 </body>
 </html>
